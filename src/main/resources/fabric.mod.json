@@ -2,14 +2,13 @@
   "schemaVersion": 1,
   "id": "really_resources",
   "version": "${version}",
-  "name": "Really Resources",
-  "description": "Independent server-side survival, economy, clans and PvP utilities inspired by large Minecraft networks.",
+  "name": "Really Resources Client",
+  "description": "Independent client-side visuals, HUD, waypoints, profiles and performance tools for Minecraft.",
   "authors": ["Really Resources Team"],
   "license": "MIT",
-  "icon": "assets/really_resources/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
-    "main": ["com.reallyresources.ReallyResources"]
+    "client": ["com.reallyresources.ReallyResources"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
