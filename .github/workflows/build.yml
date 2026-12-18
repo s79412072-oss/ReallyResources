@@ -74,7 +74,11 @@ jobs:
         shell: pwsh
         run: |
           jpackage --type app-image --name ReallyResourcesLauncher --app-version 0.1.1 --input launcher/build/libs --main-jar ReallyResourcesLauncher-0.1.0.jar --main-class com.reallyresources.launcher.ReallyResourcesLauncher --dest launcher-package
-          Compress-Archive -Path launcher-package/ReallyResourcesLauncher -DestinationPath ReallyResourcesLauncher-0.1.1-portable.zip
+          $image = Resolve-Path launcher-package/ReallyResourcesLauncher
+          if (-not (Test-Path "$image/app/ReallyResourcesLauncher.cfg")) { throw "jpackage did not create app/ReallyResourcesLauncher.cfg" }
+          if (-not (Test-Path "$image/ReallyResourcesLauncher.exe")) { throw "jpackage launcher EXE is missing" }
+          if (-not (Test-Path "$image/runtime")) { throw "Bundled Java runtime is missing" }
+          Compress-Archive -Path "$image/*" -DestinationPath ReallyResourcesLauncher-0.1.1-portable.zip
       - uses: actions/upload-artifact@v4
         with:
           name: really-resources-launcher-windows-portable
