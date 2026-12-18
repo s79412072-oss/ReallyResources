@@ -252,7 +252,7 @@ public final class ReallyResourcesLauncher {
                 new ProcessBuilder("cmd", "/c", "start", "", "minecraft://").start();
                 setStatus("Открыл протокол Minecraft. Если лаунчер не открылся, запусти его из меню Пуск.", 100);
             } else if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(gameDir);
+                Desktop.getDesktop().open(gameDir.toFile());
                 setStatus("Открыл папку игры. Запусти официальный Minecraft Launcher.", 100);
             }
         } catch (Exception ex) {
