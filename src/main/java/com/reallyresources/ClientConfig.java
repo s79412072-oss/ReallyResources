@@ -13,6 +13,7 @@ import java.util.List;
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("really-resources.json");
+    private static final Path PROFILE = FabricLoader.getInstance().getConfigDir().resolve("really-resources/profiles/default.json");
 
     public boolean hudEnabled = true;
     public boolean fullbrightEnabled = false;
@@ -42,6 +43,33 @@ public final class ClientConfig {
             Files.writeString(FILE, GSON.toJson(this));
         } catch (IOException e) {
             ReallyResources.LOGGER.error("Could not save client config", e);
+        }
+    }
+
+    public void saveProfile() {
+        try {
+            Files.createDirectories(PROFILE.getParent());
+            Files.writeString(PROFILE, GSON.toJson(this));
+        } catch (IOException e) {
+            ReallyResources.LOGGER.error("Could not save Really Resources profile", e);
+        }
+    }
+
+    public void loadProfile() {
+        try {
+            if (!Files.exists(PROFILE)) return;
+            ClientConfig profile = GSON.fromJson(Files.readString(PROFILE), ClientConfig.class);
+            if (profile == null) return;
+            hudEnabled = profile.hudEnabled;
+            fullbrightEnabled = profile.fullbrightEnabled;
+            markersEnabled = profile.markersEnabled;
+            performanceMode = profile.performanceMode;
+            hudX = profile.hudX;
+            hudY = profile.hudY;
+            markers = profile.markers == null ? new ArrayList<>() : profile.markers;
+            save();
+        } catch (Exception e) {
+            ReallyResources.LOGGER.error("Could not load Really Resources profile", e);
         }
     }
 
