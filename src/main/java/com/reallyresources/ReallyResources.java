@@ -18,6 +18,8 @@ public final class ReallyResources implements ClientModInitializer {
     public static final String MOD_ID = "really_resources";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ClientConfig CONFIG = ClientConfig.load();
+    public static double NORMAL_GAMMA = 1.0;
+    public static int NORMAL_RENDER_DISTANCE = 12;
 
     private static KeyMapping openMenu;
     private static KeyMapping addMarker;
@@ -27,6 +29,12 @@ public final class ReallyResources implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
+        Minecraft client = Minecraft.getInstance();
+        NORMAL_GAMMA = client.options.gamma().get();
+        NORMAL_RENDER_DISTANCE = client.options.renderDistance().get();
+        if (CONFIG.fullbrightEnabled) client.options.gamma().set(16.0);
+        if (CONFIG.performanceMode) client.options.renderDistance().set(Math.min(8, NORMAL_RENDER_DISTANCE));
+
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.really_resources.open_menu",
                 InputConstants.Type.KEYSYM,
@@ -74,5 +82,14 @@ public final class ReallyResources implements ClientModInitializer {
         graphics.text(client.font, String.format("XYZ  %.1f / %.1f / %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ()),
                 x + 3, y + 28, 0xFFD8E1F0, true);
+        if (CONFIG.markersEnabled && !CONFIG.markers.isEmpty()) {
+            ClientConfig.Waypoint waypoint = CONFIG.markers.get(CONFIG.markers.size() - 1);
+            double distance = Math.sqrt(Math.pow(client.player.getX() - waypoint.x, 2)
+                    + Math.pow(client.player.getY() - waypoint.y, 2)
+                    + Math.pow(client.player.getZ() - waypoint.z, 2));
+            graphics.fill(x - 5, y + 53, x + 154, y + 83, 0xA8171B28);
+            graphics.text(client.font, "LAST MARK  " + waypoint.name, x + 3, y + 57, 0xFFFFD36E, true);
+            graphics.text(client.font, String.format("%.0f blocks away", distance), x + 3, y + 70, 0xFFFFFFFF, true);
+        }
     }
 }
