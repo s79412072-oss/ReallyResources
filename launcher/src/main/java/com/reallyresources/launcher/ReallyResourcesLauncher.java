@@ -174,7 +174,7 @@ public final class ReallyResourcesLauncher {
                     setStatus("Устанавливаю Fabric " + loader + " для Minecraft " + MC_VERSION + "…", 55);
                     Process process = new ProcessBuilder(javaExecutable(), "-jar", installer.toString(), "client",
                             "-dir", gameDir.toString(), "-mcversion", MC_VERSION,
-                            "-loader", loader, "-launcher", "win32")
+                            "-loader", loader)
                             .redirectErrorStream(true).start();
                     String output;
                     try (InputStream in = process.getInputStream()) {
