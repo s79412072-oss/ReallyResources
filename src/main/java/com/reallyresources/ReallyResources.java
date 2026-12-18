@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,25 +39,25 @@ public final class ReallyResources implements ClientModInitializer {
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.really_resources.open_menu",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
                 category
         ));
         addMarker = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.really_resources.add_marker",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_M,
+                GLFW.GLFW_KEY_M,
                 category
         ));
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openMenu.consumeClick()) {
-                if (client.screen == null) client.setScreen(new RRScreen());
+                if (mc.screen == null) mc.setScreen(new RRScreen());
             }
             while (addMarker.consumeClick()) {
-                if (client.player != null && client.level != null) {
-                    CONFIG.addMarker(client.player.getX(), client.player.getY(), client.player.getZ(),
-                            client.level.dimension().identifier().toString());
-                    client.player.displayClientMessage(Component.literal("§a[RR] Метка сохранена."), true);
+                if (mc.player != null && mc.level != null) {
+                    CONFIG.addMarker(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                            mc.level.dimension().identifier().toString());
+                    mc.gui.setOverlayMessage(Component.literal("§a[RR] Метка сохранена."), true);
                 }
             }
         });
