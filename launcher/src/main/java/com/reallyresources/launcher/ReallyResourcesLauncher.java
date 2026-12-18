@@ -14,6 +14,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.*;
 import java.util.Locale;
+import java.util.Comparator;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.util.concurrent.CompletableFuture;
 import java.nio.charset.StandardCharsets;
 
@@ -34,8 +36,8 @@ public final class ReallyResourcesLauncher {
 
     private void show() {
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(760, 520));
-        frame.setSize(900, 620);
+        frame.setMinimumSize(new Dimension(820, 680));
+        frame.setSize(940, 760);
         frame.setLocationRelativeTo(null);
         frame.setContentPane(buildUi());
         play.addActionListener(e -> playClient());
@@ -132,6 +134,14 @@ public final class ReallyResourcesLauncher {
         hint.setForeground(new Color(104, 119, 145));
         hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         center.add(hint);
+        JTabbedPane managers = new JTabbedPane();
+        managers.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        managers.addTab("МОДЫ", createManagerPanel(true));
+        managers.addTab("РЕСУРСПАКИ", createManagerPanel(false));
+        center.add(Box.createVerticalStrut(18));
+        managers.setPreferredSize(new Dimension(850, 245));
+        managers.setMaximumSize(new Dimension(Integer.MAX_VALUE, 270));
+        center.add(managers);
         root.add(center, BorderLayout.CENTER);
 
         JLabel footer = new JLabel("REALLY RESOURCES  /  INDEPENDENT FABRIC CLIENT");
@@ -162,6 +172,93 @@ public final class ReallyResourcesLauncher {
         }
     }
 
+
+    private JPanel createManagerPanel(boolean mods) {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBackground(new Color(20, 25, 38));
+        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+        DefaultListModel<String> model = new DefaultListModel<>();
+        JList<String> files = new JList<>(model);
+        files.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        files.setBackground(new Color(31, 39, 55));
+        files.setForeground(new Color(235, 240, 248));
+        files.setSelectionBackground(new Color(112, 63, 42));
+        JScrollPane scroll = new JScrollPane(files);
+        panel.add(scroll, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        actions.setOpaque(false);
+        JButton add = new JButton(mods ? "ДОБАВИТЬ .JAR" : "ДОБАВИТЬ .ZIP");
+        JButton remove = new JButton("УДАЛИТЬ");
+        JButton open = new JButton("ОТКРЫТЬ ПАПКУ");
+        styleSmall(add); styleSmall(remove); styleSmall(open);
+        actions.add(add); actions.add(remove); actions.add(open);
+        panel.add(actions, BorderLayout.SOUTH);
+
+        Runnable refresh = () -> {
+            model.clear();
+            try {
+                Path folder = managerFolder(mods);
+                Files.createDirectories(folder);
+                try (var stream = Files.list(folder)) {
+                    stream.filter(Files::isRegularFile)
+                        .filter(p -> mods ? p.toString().toLowerCase(Locale.ROOT).endsWith(".jar") : p.toString().toLowerCase(Locale.ROOT).endsWith(".zip"))
+                        .sorted(Comparator.comparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT)))
+                        .forEach(p -> model.addElement(p.getFileName().toString()));
+                }
+            } catch (Exception ex) { status.setText("Ошибка списка файлов: " + ex.getMessage()); }
+        };
+        add.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setMultiSelectionEnabled(true);
+            chooser.setFileFilter(new FileNameExtensionFilter(mods ? "Fabric mods (*.jar)" : "Resource packs (*.zip)", mods ? new String[]{"jar"} : new String[]{"zip"}));
+            if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+            try {
+                Path folder = managerFolder(mods);
+                Files.createDirectories(folder);
+                int copied = 0;
+                for (File selected : chooser.getSelectedFiles()) {
+                    String lower = selected.getName().toLowerCase(Locale.ROOT);
+                    if (mods ? !lower.endsWith(".jar") : !lower.endsWith(".zip")) continue;
+                    Files.copy(selected.toPath(), folder.resolve(selected.getName()), StandardCopyOption.REPLACE_EXISTING);
+                    copied++;
+                }
+                refresh.run();
+                status.setText("Добавлено файлов: " + copied + ". Для модов перезапусти игру; ресурспаки включи в настройках.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(frame, ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        remove.addActionListener(e -> {
+            String selected = files.getSelectedValue();
+            if (selected == null) return;
+            if (JOptionPane.showConfirmDialog(frame, "Удалить " + selected + "?", "Подтверждение", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            try { Files.deleteIfExists(managerFolder(mods).resolve(selected)); refresh.run(); }
+            catch (Exception ex) { JOptionPane.showMessageDialog(frame, ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE); }
+        });
+        open.addActionListener(e -> {
+            try {
+                Path folder = managerFolder(mods);
+                Files.createDirectories(folder);
+                if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(folder.toFile());
+            } catch (Exception ex) { JOptionPane.showMessageDialog(frame, ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE); }
+        });
+        refresh.run();
+        return panel;
+    }
+
+    private Path managerFolder(boolean mods) {
+        return normalizeGameDir(Path.of(directory.getText())).resolve(mods ? "mods" : "resourcepacks");
+    }
+
+    private Path normalizeGameDir(Path selected) {
+        Path path = selected.toAbsolutePath().normalize();
+        Path name = path.getFileName();
+        if (name != null && name.toString().startsWith("fabric-loader-") && path.getParent() != null
+                && path.getParent().getFileName().toString().equalsIgnoreCase("versions")) return path.getParent().getParent();
+        if (name != null && name.toString().equalsIgnoreCase("versions") && path.getParent() != null) return path.getParent();
+        return path;
+    }
+
     private void styleSmall(JButton b) {
         b.setFocusPainted(false);
         b.setBackground(new Color(43, 53, 73));
@@ -189,7 +286,7 @@ public final class ReallyResourcesLauncher {
 
     private boolean isClientInstalled() {
         try {
-            Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
+            Path gameDir = normalizeGameDir(Path.of(directory.getText()));
             Path mod = gameDir.resolve("mods/really-resources-client.jar");
             Path versions = gameDir.resolve("versions");
             if (!Files.isRegularFile(mod) || !Files.isDirectory(versions)) return false;
