@@ -24,7 +24,6 @@ public final class RRScreen extends Screen {
 
         addRenderableWidget(Button.builder(label("Fullbright", ReallyResources.CONFIG.fullbrightEnabled), button -> {
             ReallyResources.CONFIG.fullbrightEnabled = !ReallyResources.CONFIG.fullbrightEnabled;
-            Minecraft mc = Minecraft.getInstance();
             ReallyResources.applyClientOptions();
             button.setMessage(label("Fullbright", ReallyResources.CONFIG.fullbrightEnabled));
             ReallyResources.CONFIG.save();
@@ -46,8 +45,7 @@ public final class RRScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Сохранить конфиг"), button -> {
             ReallyResources.CONFIG.saveProfile();
-            if (Minecraft.getInstance().player != null)
-                Minecraft.getInstance().player.displayClientMessage(Component.literal("§a[RR] Конфиг сохранён."), true);
+            Minecraft.getInstance().gui.setOverlayMessage(Component.literal("§a[RR] Конфиг сохранён."), true);
         }).bounds(left, top + 105, 210, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Загрузить конфиг"), button -> {
