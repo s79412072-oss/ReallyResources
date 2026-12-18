@@ -36,6 +36,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.2'
+      - name: Build client mod for bundling
+        run: gradle --no-daemon clean build
+      - name: Bundle mod into launcher
+        run: mkdir -p launcher/src/main/resources && cp build/libs/really-resources-*.jar launcher/src/main/resources/really-resources-client.jar
       - name: Build desktop launcher
         working-directory: launcher
         run: gradle --no-daemon clean jar
