@@ -70,15 +70,13 @@ jobs:
       - name: Build launcher JAR
         working-directory: launcher
         run: gradle --no-daemon clean jar
-      - name: Install WiX Toolset
-        shell: pwsh
-        run: choco install wixtoolset --no-progress -y
-      - name: Package Windows launcher installer
+      - name: Package portable Windows launcher
         shell: pwsh
         run: |
-          jpackage --type exe --name ReallyResourcesLauncher --app-version 0.1.0 --input launcher/build/libs --main-jar ReallyResourcesLauncher-0.1.0.jar --main-class com.reallyresources.launcher.ReallyResourcesLauncher --dest launcher-package --win-menu --win-shortcut --win-dir-chooser
+          jpackage --type app-image --name ReallyResourcesLauncher --app-version 0.1.1 --input launcher/build/libs --main-jar ReallyResourcesLauncher-0.1.0.jar --main-class com.reallyresources.launcher.ReallyResourcesLauncher --dest launcher-package
+          Compress-Archive -Path launcher-package/ReallyResourcesLauncher -DestinationPath ReallyResourcesLauncher-0.1.1-portable.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: really-resources-launcher-windows-exe
-          path: launcher-package/ReallyResourcesLauncher-0.1.0.exe
+          name: really-resources-launcher-windows-portable
+          path: ReallyResourcesLauncher-0.1.1-portable.zip
           if-no-files-found: error
