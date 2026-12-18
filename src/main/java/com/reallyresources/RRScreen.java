@@ -25,7 +25,7 @@ public final class RRScreen extends Screen {
         addRenderableWidget(Button.builder(label("Fullbright", ReallyResources.CONFIG.fullbrightEnabled), button -> {
             ReallyResources.CONFIG.fullbrightEnabled = !ReallyResources.CONFIG.fullbrightEnabled;
             Minecraft mc = Minecraft.getInstance();
-            mc.options.gamma().set(ReallyResources.CONFIG.fullbrightEnabled ? 16.0 : ReallyResources.NORMAL_GAMMA);
+            ReallyResources.applyClientOptions();
             button.setMessage(label("Fullbright", ReallyResources.CONFIG.fullbrightEnabled));
             ReallyResources.CONFIG.save();
         }).bounds(left, top + 25, 210, 20).build());
@@ -39,8 +39,7 @@ public final class RRScreen extends Screen {
         addRenderableWidget(Button.builder(label("Performance", ReallyResources.CONFIG.performanceMode), button -> {
             ReallyResources.CONFIG.performanceMode = !ReallyResources.CONFIG.performanceMode;
             Minecraft mc = Minecraft.getInstance();
-            mc.options.renderDistance().set(ReallyResources.CONFIG.performanceMode
-                    ? Math.min(8, ReallyResources.NORMAL_RENDER_DISTANCE) : ReallyResources.NORMAL_RENDER_DISTANCE);
+            ReallyResources.applyClientOptions();
             button.setMessage(label("Performance", ReallyResources.CONFIG.performanceMode));
             ReallyResources.CONFIG.save();
         }).bounds(left, top + 75, 210, 20).build());
@@ -53,6 +52,7 @@ public final class RRScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Загрузить конфиг"), button -> {
             ReallyResources.CONFIG.loadProfile();
+            ReallyResources.applyClientOptions();
             Minecraft.getInstance().setScreen(new RRScreen());
         }).bounds(left, top + 130, 210, 20).build());
 
