@@ -25,7 +25,7 @@ public final class ReallyResourcesLauncher {
     private final JLabel status = new JLabel("Готов к установке");
     private final JProgressBar progress = new JProgressBar();
     private final JButton install = new JButton("УСТАНОВИТЬ FABRIC");
-    private final JButton launch = new JButton("ОТКРЫТЬ MINECRAFT LAUNCHER");
+    private final JButton launch = new JButton("ЗАПУСТИТЬ КОПИЮ");
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new ReallyResourcesLauncher().show());
@@ -38,7 +38,7 @@ public final class ReallyResourcesLauncher {
         frame.setLocationRelativeTo(null);
         frame.setContentPane(buildUi());
         install.addActionListener(e -> installFabric());
-        launch.addActionListener(e -> openOfficialLauncher());
+        launch.addActionListener(e -> launchCopy());
         frame.setVisible(true);
     }
 
@@ -84,7 +84,7 @@ public final class ReallyResourcesLauncher {
         center.add(pathRow);
         center.add(Box.createVerticalStrut(24));
 
-        JLabel note = new JLabel("<html><div style='width:620px'>Лаунчер установит Fabric Loader в выбранную папку. Для входа в аккаунт и запуска игры используется официальный Minecraft Launcher — так пароль Microsoft не передаётся стороннему приложению.</div></html>");
+        JLabel note = new JLabel("<html><div style='width:620px'>Лаунчер создаёт отдельную копию Minecraft в выбранной папке и устанавливает туда Fabric и Really Resources. Для безопасного входа используется официальный Minecraft Launcher; после установки выбери профиль Fabric в этой копии.</div></html>");
         note.setForeground(new Color(174, 187, 210));
         note.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         center.add(note);
@@ -183,7 +183,7 @@ public final class ReallyResourcesLauncher {
                     int exit = process.waitFor();
                     if (exit != 0) throw new IOException("Fabric installer завершился с кодом " + exit + ": " + output);
                     installClientFiles(gameDir);
-                    setStatus("Fabric и Really Resources Client установлены. Открой официальный лаунчер и выбери профиль Fabric.", 100);
+                    setStatus("Копия Minecraft установлена. Нажми «ЗАПУСТИТЬ КОПИЮ» и выбери профиль Fabric " + MC_VERSION + " в официальном лаунчере.", 100);
                 } finally {
                     Files.deleteIfExists(installer);
                 }
@@ -232,7 +232,7 @@ public final class ReallyResourcesLauncher {
         return Files.exists(bundled) ? bundled.toString() : exe;
     }
 
-    private void openOfficialLauncher() {
+    private void launchCopy() {
         try {
             Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
             String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
@@ -245,15 +245,15 @@ public final class ReallyResourcesLauncher {
                 for (Path candidate : candidates) {
                     if (Files.exists(candidate)) {
                         new ProcessBuilder(candidate.toString(), "--workDir", gameDir.toString()).start();
-                        setStatus("Официальный Minecraft Launcher запущен. Выбери профиль Fabric " + MC_VERSION + ".", 100);
+                        setStatus("Официальный лаунчер открыт для отдельной копии. Выбери профиль Fabric " + MC_VERSION + " и нажми «Играть».", 100);
                         return;
                     }
                 }
                 new ProcessBuilder("cmd", "/c", "start", "", "minecraft://").start();
-                setStatus("Открыл протокол Minecraft. Если лаунчер не открылся, запусти его из меню Пуск.", 100);
+                setStatus("Открыл Minecraft Launcher. Укажи отдельную папку копии и выбери профиль Fabric " + MC_VERSION + ".", 100);
             } else if (Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().open(gameDir.toFile());
-                setStatus("Открыл папку игры. Запусти официальный Minecraft Launcher.", 100);
+                setStatus("Открыл папку отдельной копии. Запусти официальный Minecraft Launcher и выбери профиль Fabric.", 100);
             }
         } catch (Exception ex) {
             setStatus("Не удалось открыть лаунчер: " + ex.getMessage(), 0);
@@ -273,9 +273,9 @@ public final class ReallyResourcesLauncher {
         String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
             String appData = System.getenv("APPDATA");
-            return Path.of(appData == null ? home : appData, ".minecraft");
+            return Path.of(appData == null ? home : appData, ".reallyresources");
         }
-        if (os.contains("mac")) return Path.of(home, "Library", "Application Support", "minecraft");
-        return Path.of(home, ".minecraft");
+        if (os.contains("mac")) return Path.of(home, "Library", "Application Support", "reallyresources");
+        return Path.of(home, ".reallyresources");
     }
 }
