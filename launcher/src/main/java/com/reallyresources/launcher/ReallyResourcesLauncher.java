@@ -24,7 +24,6 @@ public final class ReallyResourcesLauncher {
     private final JTextField directory = new JTextField(defaultGameDir().toString());
     private final JLabel status = new JLabel("Готов к установке");
     private final JProgressBar progress = new JProgressBar();
-    private final JSlider memory = new JSlider(2, 16, 6);
     private final JButton install = new JButton("УСТАНОВИТЬ FABRIC");
     private final JButton launch = new JButton("ОТКРЫТЬ MINECRAFT LAUNCHER");
 
@@ -83,16 +82,6 @@ public final class ReallyResourcesLauncher {
         pathRow.add(directory, BorderLayout.CENTER);
         pathRow.add(browse, BorderLayout.EAST);
         center.add(pathRow);
-        center.add(Box.createVerticalStrut(24));
-
-        JLabel ramTitle = section("ОПЕРАТИВНАЯ ПАМЯТЬ  •  " + memory.getValue() + " GB");
-        memory.setOpaque(false);
-        memory.setForeground(new Color(255, 211, 110));
-        memory.setMajorTickSpacing(2);
-        memory.setPaintTicks(true);
-        memory.addChangeListener(e -> ramTitle.setText("ОПЕРАТИВНАЯ ПАМЯТЬ  •  " + memory.getValue() + " GB"));
-        center.add(ramTitle);
-        center.add(memory);
         center.add(Box.createVerticalStrut(24));
 
         JLabel note = new JLabel("<html><div style='width:620px'>Лаунчер установит Fabric Loader в выбранную папку. Для входа в аккаунт и запуска игры используется официальный Minecraft Launcher — так пароль Microsoft не передаётся стороннему приложению.</div></html>");
@@ -193,7 +182,8 @@ public final class ReallyResourcesLauncher {
                     }
                     int exit = process.waitFor();
                     if (exit != 0) throw new IOException("Fabric installer завершился с кодом " + exit + ": " + output);
-                    setStatus("Fabric установлен. Теперь можно открыть официальный лаунчер.", 100);
+                    installClientFiles(gameDir);
+                    setStatus("Fabric и Really Resources Client установлены. Открой официальный лаунчер и выбери профиль Fabric.", 100);
                 } finally {
                     Files.deleteIfExists(installer);
                 }
@@ -206,6 +196,19 @@ public final class ReallyResourcesLauncher {
                 });
             }
         });
+    }
+
+    private void installClientFiles(Path gameDir) throws Exception {
+        Path mods = gameDir.resolve("mods");
+        Files.createDirectories(mods);
+        try (InputStream mod = ReallyResourcesLauncher.class.getResourceAsStream("/really-resources-client.jar")) {
+            if (mod == null) throw new IOException("В сборке лаунчера нет встроенного JAR мода. Пересобери launcher после сборки client-mod.");
+            Files.copy(mod, mods.resolve("really-resources-client.jar"), StandardCopyOption.REPLACE_EXISTING);
+        }
+        String apiVersion = "0.155.5+26.1.2";
+        String apiUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/" + apiVersion
+                + "/fabric-api-" + apiVersion + ".jar";
+        download(apiUrl, mods.resolve("fabric-api-" + apiVersion + ".jar"));
     }
 
     private String latestLoader() throws Exception {
