@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.*;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.nio.charset.StandardCharsets;
 
 public final class ReallyResourcesLauncher {
     private static final String MC_VERSION = "26.1.2";
@@ -219,9 +220,13 @@ public final class ReallyResourcesLauncher {
                             "-dir", gameDir.toString(), "-mcversion", MC_VERSION, "-loader", loader)
                             .redirectErrorStream(true).start();
                     String output;
-                    try (InputStream in = process.getInputStream()) { output = new String(in.readAllBytes()); }
+                    try (InputStream in = process.getInputStream()) { output = new String(in.readAllBytes(), StandardCharsets.UTF_8); }
                     int exit = process.waitFor();
-                    if (exit != 0) throw new IOException("Fabric installer завершился с кодом " + exit + ": " + output);
+                    if (exit != 0) {
+                        String details = output.replaceAll("\\u001B\\[[;\\d]*m", "").trim();
+                        if (details.length() > 1800) details = details.substring(details.length() - 1800);
+                        throw new IOException("Fabric Installer 1.1.2 завершился с кодом " + exit + ". Подробности: " + details);
+                    }
                     setStatus("Устанавливаю мод и Fabric API…", 80);
                     installClientFiles(gameDir);
                     setStatus("Копия готова. Открываю официальный Minecraft Launcher…", 100);
@@ -248,7 +253,7 @@ public final class ReallyResourcesLauncher {
             if (mod == null) throw new IOException("В лаунчере отсутствует JAR мода.");
             Files.copy(mod, mods.resolve("really-resources-client.jar"), StandardCopyOption.REPLACE_EXISTING);
         }
-        String apiVersion = "0.155.5+26.1.2";
+        String apiVersion = "0.155.3+26.1.2";
         String apiUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/" + apiVersion
                 + "/fabric-api-" + apiVersion + ".jar";
         download(apiUrl, mods.resolve("fabric-api-" + apiVersion + ".jar"));
