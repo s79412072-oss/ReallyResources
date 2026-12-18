@@ -1,7 +1,7 @@
 name: Build Really Resources
 on:
   push:
-    branches: [main, client-rebuild]
+    branches: [main, client-rebuild, client-rebuild-verified]
   pull_request:
   workflow_dispatch:
 permissions:
