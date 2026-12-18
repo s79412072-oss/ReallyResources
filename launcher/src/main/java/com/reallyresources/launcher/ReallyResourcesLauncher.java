@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.geom.*;
 import java.io.*;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -20,12 +21,11 @@ public final class ReallyResourcesLauncher {
     private static final String FABRIC_META = "https://meta.fabricmc.net";
     private static final HttpClient HTTP = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
 
-    private final JFrame frame = new JFrame("Really Resources Launcher");
+    private final JFrame frame = new JFrame("Really Resources");
     private final JTextField directory = new JTextField(defaultGameDir().toString());
-    private final JLabel status = new JLabel("Готов к установке");
+    private final JLabel status = new JLabel("Клиент готов к запуску");
     private final JProgressBar progress = new JProgressBar();
-    private final JButton install = new JButton("УСТАНОВИТЬ FABRIC");
-    private final JButton launch = new JButton("ЗАПУСТИТЬ КОПИЮ");
+    private final JButton play = new JButton("ИГРАТЬ");
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new ReallyResourcesLauncher().show());
@@ -33,43 +33,55 @@ public final class ReallyResourcesLauncher {
 
     private void show() {
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(760, 500));
-        frame.setSize(900, 590);
+        frame.setMinimumSize(new Dimension(760, 520));
+        frame.setSize(900, 620);
         frame.setLocationRelativeTo(null);
         frame.setContentPane(buildUi());
-        install.addActionListener(e -> installFabric());
-        launch.addActionListener(e -> launchCopy());
+        play.addActionListener(e -> playClient());
         frame.setVisible(true);
     }
 
     private JPanel buildUi() {
-        JPanel root = new JPanel(new BorderLayout(24, 18));
-        root.setBackground(new Color(15, 19, 29));
-        root.setBorder(new EmptyBorder(28, 34, 28, 34));
+        JPanel root = new JPanel(new BorderLayout(22, 18));
+        root.setBackground(new Color(10, 12, 19));
+        root.setBorder(new EmptyBorder(25, 30, 24, 30));
 
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new BorderLayout(18, 0));
         header.setOpaque(false);
-        JLabel brand = new JLabel("REALLY RESOURCES");
-        brand.setForeground(new Color(255, 211, 110));
-        brand.setFont(new Font("Segoe UI", Font.BOLD, 29));
-        JLabel subtitle = new JLabel("CLIENT LAUNCHER  •  MINECRAFT 26.1.2  •  FABRIC");
-        subtitle.setForeground(new Color(174, 187, 210));
-        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        header.add(new Avatar(), BorderLayout.WEST);
         JPanel titles = new JPanel();
         titles.setOpaque(false);
         titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        JLabel brand = new JLabel("REALLY RESOURCES");
+        brand.setForeground(new Color(255, 75, 88));
+        brand.setFont(new Font("Segoe UI", Font.BOLD, 30));
+        JLabel subtitle = new JLabel("CLIENT  •  MINECRAFT " + MC_VERSION + "  •  FABRIC");
+        subtitle.setForeground(new Color(160, 174, 198));
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        titles.add(Box.createVerticalStrut(12));
         titles.add(brand);
         titles.add(Box.createVerticalStrut(7));
         titles.add(subtitle);
-        header.add(titles, BorderLayout.WEST);
+        header.add(titles, BorderLayout.CENTER);
         root.add(header, BorderLayout.NORTH);
 
         JPanel center = new JPanel();
         center.setOpaque(false);
         center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
-        center.setBorder(new EmptyBorder(30, 0, 10, 0));
-        center.add(section("ИГРОВОЙ ПРОФИЛЬ"));
-        center.add(Box.createVerticalStrut(12));
+        center.setBorder(new EmptyBorder(27, 0, 10, 0));
+
+        JPanel card = new JPanel();
+        card.setBackground(new Color(20, 25, 38));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(48, 57, 78), 1),
+                new EmptyBorder(22, 22, 22, 22)));
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+
+        JLabel profile = new JLabel("ИГРОВОЙ ПРОФИЛЬ");
+        profile.setForeground(new Color(238, 242, 250));
+        profile.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        card.add(profile);
+        card.add(Box.createVerticalStrut(13));
 
         JPanel pathRow = new JPanel(new BorderLayout(10, 0));
         pathRow.setOpaque(false);
@@ -77,76 +89,91 @@ public final class ReallyResourcesLauncher {
         directory.setForeground(Color.WHITE);
         directory.setCaretColor(Color.WHITE);
         directory.setBorder(new EmptyBorder(11, 12, 11, 12));
-        JButton browse = button("ОБЗОР");
+        JButton browse = new JButton("ОБЗОР");
+        styleSmall(browse);
         browse.addActionListener(e -> chooseDirectory());
         pathRow.add(directory, BorderLayout.CENTER);
         pathRow.add(browse, BorderLayout.EAST);
-        center.add(pathRow);
-        center.add(Box.createVerticalStrut(24));
+        card.add(pathRow);
+        card.add(Box.createVerticalStrut(18));
 
-        JLabel note = new JLabel("<html><div style='width:620px'>Лаунчер создаёт отдельную копию Minecraft в выбранной папке и устанавливает туда Fabric и Really Resources. Для безопасного входа используется официальный Minecraft Launcher; после установки выбери профиль Fabric в этой копии.</div></html>");
-        note.setForeground(new Color(174, 187, 210));
+        JLabel note = new JLabel("<html><div style='width:650px'>Лаунчер подготовит отдельную копию Minecraft с Fabric и модом Really Resources. При первом запуске откроется официальный Minecraft Launcher для входа в аккаунт Microsoft. Выбери профиль Fabric " + MC_VERSION + " и нажми «Играть».</div></html>");
+        note.setForeground(new Color(164, 178, 202));
         note.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        center.add(note);
-        center.add(Box.createVerticalStrut(30));
+        card.add(note);
+        card.add(Box.createVerticalStrut(22));
 
-        JPanel actions = new JPanel(new GridLayout(1, 2, 14, 0));
-        actions.setOpaque(false);
-        stylePrimary(install);
-        styleSecondary(launch);
-        actions.add(install);
-        actions.add(launch);
-        center.add(actions);
-        center.add(Box.createVerticalStrut(25));
+        play.setAlignmentX(Component.LEFT_ALIGNMENT);
+        play.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+        play.setPreferredSize(new Dimension(300, 54));
+        play.setFocusPainted(false);
+        play.setBackground(new Color(225, 49, 68));
+        play.setForeground(Color.WHITE);
+        play.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        play.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
+        card.add(play);
+        card.add(Box.createVerticalStrut(19));
 
         progress.setStringPainted(true);
         progress.setString("Ожидание");
-        progress.setForeground(new Color(255, 91, 85));
-        progress.setBackground(new Color(31, 39, 55));
+        progress.setForeground(new Color(238, 62, 80));
+        progress.setBackground(new Color(35, 43, 60));
         progress.setBorderPainted(false);
-        center.add(progress);
-        center.add(Box.createVerticalStrut(10));
-        status.setForeground(new Color(210, 220, 235));
-        status.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        center.add(status);
+        card.add(progress);
+        card.add(Box.createVerticalStrut(10));
+        status.setForeground(new Color(205, 215, 232));
+        status.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        card.add(status);
 
+        center.add(card);
+        center.add(Box.createVerticalStrut(18));
+        JLabel hint = new JLabel("Отдельная игровая папка — обычный .minecraft не изменяется.");
+        hint.setForeground(new Color(104, 119, 145));
+        hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        center.add(hint);
         root.add(center, BorderLayout.CENTER);
+
         JLabel footer = new JLabel("REALLY RESOURCES  /  INDEPENDENT FABRIC CLIENT");
-        footer.setForeground(new Color(102, 117, 143));
+        footer.setForeground(new Color(85, 98, 121));
         footer.setFont(new Font("Segoe UI", Font.PLAIN, 10));
         root.add(footer, BorderLayout.SOUTH);
         return root;
     }
 
-    private JLabel section(String text) {
-        JLabel label = new JLabel(text);
-        label.setForeground(new Color(236, 241, 250));
-        label.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        return label;
+    private static final class Avatar extends JComponent {
+        Avatar() { setPreferredSize(new Dimension(88, 88)); setMinimumSize(getPreferredSize()); }
+        @Override protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setPaint(new GradientPaint(5, 5, new Color(65, 12, 27), 82, 82, new Color(12, 15, 27)));
+            g.fill(new Ellipse2D.Float(3, 3, 82, 82));
+            g.setStroke(new BasicStroke(2.5f));
+            g.setColor(new Color(255, 58, 80));
+            g.draw(new Ellipse2D.Float(4, 4, 80, 80));
+            Path2D diamond = new Path2D.Float();
+            diamond.moveTo(44, 13); diamond.lineTo(72, 44); diamond.lineTo(44, 75);
+            diamond.lineTo(16, 44); diamond.closePath();
+            g.setPaint(new GradientPaint(20, 18, new Color(255, 100, 112), 68, 68, new Color(117, 5, 30)));
+            g.fill(diamond);
+            g.setStroke(new BasicStroke(3f));
+            g.setColor(new Color(255, 225, 230));
+            g.draw(diamond);
+            Path2D inner = new Path2D.Float();
+            inner.moveTo(44, 27); inner.lineTo(59, 44); inner.lineTo(44, 61);
+            inner.lineTo(29, 44); inner.closePath();
+            g.setColor(new Color(22, 13, 25));
+            g.fill(inner);
+            g.setColor(Color.WHITE);
+            g.fill(new Ellipse2D.Float(40, 40, 8, 8));
+            g.dispose();
+        }
     }
 
-    private JButton button(String text) {
-        JButton b = new JButton(text);
+    private void styleSmall(JButton b) {
         b.setFocusPainted(false);
         b.setBackground(new Color(43, 53, 73));
         b.setForeground(Color.WHITE);
-        return b;
-    }
-
-    private void stylePrimary(JButton b) {
-        b.setFocusPainted(false);
-        b.setBackground(new Color(255, 91, 85));
-        b.setForeground(Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        b.setPreferredSize(new Dimension(200, 48));
-    }
-
-    private void styleSecondary(JButton b) {
-        b.setFocusPainted(false);
-        b.setBackground(new Color(43, 53, 73));
-        b.setForeground(Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        b.setPreferredSize(new Dimension(200, 48));
+        b.setFont(new Font("Segoe UI", Font.BOLD, 11));
     }
 
     private void chooseDirectory() {
@@ -157,12 +184,36 @@ public final class ReallyResourcesLauncher {
         }
     }
 
+    private void playClient() {
+        play.setEnabled(false);
+        if (isClientInstalled()) {
+            launchCopy();
+            play.setEnabled(true);
+            return;
+        }
+        installFabric();
+    }
+
+    private boolean isClientInstalled() {
+        try {
+            Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
+            Path mod = gameDir.resolve("mods/really-resources-client.jar");
+            Path versions = gameDir.resolve("versions");
+            if (!Files.isRegularFile(mod) || !Files.isDirectory(versions)) return false;
+            try (var entries = Files.list(versions)) {
+                return entries.anyMatch(p -> p.getFileName().toString().startsWith("fabric-loader-"));
+            }
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void installFabric() {
-        install.setEnabled(false);
-        launch.setEnabled(false);
         progress.setValue(0);
         progress.setString("Подготовка");
+        setStatus("Подготавливаю отдельную копию Minecraft…", 5);
         CompletableFuture.runAsync(() -> {
+            boolean installed = false;
             try {
                 Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
                 Files.createDirectories(gameDir);
@@ -171,28 +222,28 @@ public final class ReallyResourcesLauncher {
                 Path installer = Files.createTempFile("rr-fabric-installer-", ".jar");
                 try {
                     download("https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.1.2/fabric-installer-1.1.2.jar", installer);
-                    setStatus("Устанавливаю Fabric " + loader + " для Minecraft " + MC_VERSION + "…", 55);
+                    setStatus("Устанавливаю Fabric для Minecraft " + MC_VERSION + "…", 45);
                     Process process = new ProcessBuilder(javaExecutable(), "-jar", installer.toString(), "client",
-                            "-dir", gameDir.toString(), "-mcversion", MC_VERSION,
-                            "-loader", loader)
+                            "-dir", gameDir.toString(), "-mcversion", MC_VERSION, "-loader", loader)
                             .redirectErrorStream(true).start();
                     String output;
-                    try (InputStream in = process.getInputStream()) {
-                        output = new String(in.readAllBytes());
-                    }
+                    try (InputStream in = process.getInputStream()) { output = new String(in.readAllBytes()); }
                     int exit = process.waitFor();
                     if (exit != 0) throw new IOException("Fabric installer завершился с кодом " + exit + ": " + output);
+                    setStatus("Устанавливаю мод и Fabric API…", 80);
                     installClientFiles(gameDir);
-                    setStatus("Копия Minecraft установлена. Нажми «ЗАПУСТИТЬ КОПИЮ» и выбери профиль Fabric " + MC_VERSION + " в официальном лаунчере.", 100);
+                    setStatus("Копия готова. Открываю официальный Minecraft Launcher…", 100);
+                    installed = true;
                 } finally {
                     Files.deleteIfExists(installer);
                 }
             } catch (Exception ex) {
-                setStatus("Ошибка установки: " + ex.getMessage(), 0);
+                setStatus("Ошибка подготовки клиента: " + ex.getMessage(), 0);
             } finally {
+                final boolean ready = installed;
                 SwingUtilities.invokeLater(() -> {
-                    install.setEnabled(true);
-                    launch.setEnabled(true);
+                    play.setEnabled(true);
+                    if (ready) launchCopy();
                 });
             }
         });
@@ -202,7 +253,7 @@ public final class ReallyResourcesLauncher {
         Path mods = gameDir.resolve("mods");
         Files.createDirectories(mods);
         try (InputStream mod = ReallyResourcesLauncher.class.getResourceAsStream("/really-resources-client.jar")) {
-            if (mod == null) throw new IOException("В сборке лаунчера нет встроенного JAR мода. Пересобери launcher после сборки client-mod.");
+            if (mod == null) throw new IOException("В лаунчере отсутствует JAR мода.");
             Files.copy(mod, mods.resolve("really-resources-client.jar"), StandardCopyOption.REPLACE_EXISTING);
         }
         String apiVersion = "0.155.5+26.1.2";
@@ -223,7 +274,7 @@ public final class ReallyResourcesLauncher {
     private void download(String url, Path target) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
         HttpResponse<Path> response = HTTP.send(request, HttpResponse.BodyHandlers.ofFile(target));
-        if (response.statusCode() != 200) throw new IOException("Не удалось скачать Fabric Installer: HTTP " + response.statusCode());
+        if (response.statusCode() != 200) throw new IOException("Не удалось скачать файл: HTTP " + response.statusCode());
     }
 
     private String javaExecutable() {
@@ -245,18 +296,18 @@ public final class ReallyResourcesLauncher {
                 for (Path candidate : candidates) {
                     if (Files.exists(candidate)) {
                         new ProcessBuilder(candidate.toString(), "--workDir", gameDir.toString()).start();
-                        setStatus("Официальный лаунчер открыт для отдельной копии. Выбери профиль Fabric " + MC_VERSION + " и нажми «Играть».", 100);
+                        setStatus("Minecraft Launcher открыт. Выбери профиль Fabric " + MC_VERSION + " и нажми «Играть».", 100);
                         return;
                     }
                 }
                 new ProcessBuilder("cmd", "/c", "start", "", "minecraft://").start();
-                setStatus("Открыл Minecraft Launcher. Укажи отдельную папку копии и выбери профиль Fabric " + MC_VERSION + ".", 100);
+                setStatus("Открыл Minecraft Launcher. Выбери профиль Fabric " + MC_VERSION + ".", 100);
             } else if (Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().open(gameDir.toFile());
-                setStatus("Открыл папку отдельной копии. Запусти официальный Minecraft Launcher и выбери профиль Fabric.", 100);
+                setStatus("Открыл папку копии. Запусти Minecraft Launcher и выбери профиль Fabric.", 100);
             }
         } catch (Exception ex) {
-            setStatus("Не удалось открыть лаунчер: " + ex.getMessage(), 0);
+            setStatus("Не удалось открыть Minecraft Launcher: " + ex.getMessage(), 0);
         }
     }
 
@@ -264,7 +315,7 @@ public final class ReallyResourcesLauncher {
         SwingUtilities.invokeLater(() -> {
             status.setText(message);
             progress.setValue(value);
-            progress.setString(value == 100 ? "Готово" : value + "%");
+            progress.setString(value == 100 ? "ГОТОВО" : value + "%");
         });
     }
 
