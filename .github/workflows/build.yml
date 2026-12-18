@@ -39,7 +39,7 @@ jobs:
       - name: Build client mod for bundling
         run: gradle --no-daemon clean build
       - name: Bundle mod into launcher
-        run: mkdir -p launcher/src/main/resources && cp build/libs/really-resources-*.jar launcher/src/main/resources/really-resources-client.jar
+        run: mkdir -p launcher/src/main/resources && cp build/libs/really-resources-0.1.0.jar launcher/src/main/resources/really-resources-client.jar
       - name: Build desktop launcher
         working-directory: launcher
         run: gradle --no-daemon clean jar
@@ -47,4 +47,36 @@ jobs:
         with:
           name: really-resources-launcher
           path: launcher/build/libs/ReallyResourcesLauncher-*.jar
+          if-no-files-found: error
+
+  package-windows-launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Build Fabric client mod
+        run: gradle --no-daemon clean build
+      - name: Bundle mod into launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force launcher/src/main/resources | Out-Null
+          Copy-Item build/libs/really-resources-0.1.0.jar launcher/src/main/resources/really-resources-client.jar
+      - name: Build launcher JAR
+        working-directory: launcher
+        run: gradle --no-daemon clean jar
+      - name: Package Windows launcher
+        shell: pwsh
+        run: |
+          jpackage --type app-image --name ReallyResourcesLauncher --input launcher/build/libs --main-jar ReallyResourcesLauncher-0.1.0.jar --main-class com.reallyresources.launcher.ReallyResourcesLauncher --dest launcher-package
+          Compress-Archive -Path launcher-package/ReallyResourcesLauncher -DestinationPath ReallyResourcesLauncher-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: really-resources-launcher-windows
+          path: ReallyResourcesLauncher-Windows.zip
           if-no-files-found: error
