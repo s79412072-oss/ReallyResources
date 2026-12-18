@@ -69,6 +69,13 @@ public final class ReallyResources implements ClientModInitializer {
         LOGGER.info("Really Resources Client initialized. Press Right Shift to open the menu.");
     }
 
+    public static void applyClientOptions() {
+        Minecraft client = Minecraft.getInstance();
+        client.options.gamma().set(CONFIG.fullbrightEnabled ? 16.0 : NORMAL_GAMMA);
+        client.options.renderDistance().set(CONFIG.performanceMode
+                ? Math.min(8, NORMAL_RENDER_DISTANCE) : NORMAL_RENDER_DISTANCE);
+    }
+
     private static void renderHud(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || !CONFIG.hudEnabled) return;
@@ -84,12 +91,16 @@ public final class ReallyResources implements ClientModInitializer {
                 x + 3, y + 28, 0xFFD8E1F0, true);
         if (CONFIG.markersEnabled && !CONFIG.markers.isEmpty()) {
             ClientConfig.Waypoint waypoint = CONFIG.markers.get(CONFIG.markers.size() - 1);
-            double distance = Math.sqrt(Math.pow(client.player.getX() - waypoint.x, 2)
-                    + Math.pow(client.player.getY() - waypoint.y, 2)
-                    + Math.pow(client.player.getZ() - waypoint.z, 2));
             graphics.fill(x - 5, y + 53, x + 154, y + 83, 0xA8171B28);
             graphics.text(client.font, "LAST MARK  " + waypoint.name, x + 3, y + 57, 0xFFFFD36E, true);
-            graphics.text(client.font, String.format("%.0f blocks away", distance), x + 3, y + 70, 0xFFFFFFFF, true);
+            if (waypoint.dimension.equals(client.level.dimension().identifier().toString())) {
+                double distance = Math.sqrt(Math.pow(client.player.getX() - waypoint.x, 2)
+                        + Math.pow(client.player.getY() - waypoint.y, 2)
+                        + Math.pow(client.player.getZ() - waypoint.z, 2));
+                graphics.text(client.font, String.format("%.0f blocks away", distance), x + 3, y + 70, 0xFFFFFFFF, true);
+            } else {
+                graphics.text(client.font, "In another dimension", x + 3, y + 70, 0xFFFFFFFF, true);
+            }
         }
     }
 }
