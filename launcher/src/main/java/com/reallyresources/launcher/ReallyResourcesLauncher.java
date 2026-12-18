@@ -53,7 +53,7 @@ public final class ReallyResourcesLauncher {
         titles.setOpaque(false);
         titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
         JLabel brand = new JLabel("REALLY RESOURCES");
-        brand.setForeground(new Color(255, 75, 88));
+        brand.setForeground(new Color(255, 119, 43));
         brand.setFont(new Font("Segoe UI", Font.BOLD, 30));
         JLabel subtitle = new JLabel("CLIENT  •  MINECRAFT " + MC_VERSION + "  •  FABRIC");
         subtitle.setForeground(new Color(160, 174, 198));
@@ -107,7 +107,7 @@ public final class ReallyResourcesLauncher {
         play.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
         play.setPreferredSize(new Dimension(300, 54));
         play.setFocusPainted(false);
-        play.setBackground(new Color(225, 49, 68));
+        play.setBackground(new Color(255, 119, 43));
         play.setForeground(Color.WHITE);
         play.setFont(new Font("Segoe UI", Font.BOLD, 17));
         play.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
@@ -116,7 +116,7 @@ public final class ReallyResourcesLauncher {
 
         progress.setStringPainted(true);
         progress.setString("Ожидание");
-        progress.setForeground(new Color(238, 62, 80));
+        progress.setForeground(new Color(255, 119, 43));
         progress.setBackground(new Color(35, 43, 60));
         progress.setBorderPainted(false);
         card.add(progress);
@@ -141,30 +141,22 @@ public final class ReallyResourcesLauncher {
     }
 
     private static final class Avatar extends JComponent {
-        Avatar() { setPreferredSize(new Dimension(88, 88)); setMinimumSize(getPreferredSize()); }
+        Avatar() { setPreferredSize(new Dimension(112, 78)); setMinimumSize(getPreferredSize()); }
         @Override protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setPaint(new GradientPaint(5, 5, new Color(65, 12, 27), 82, 82, new Color(12, 15, 27)));
-            g.fill(new Ellipse2D.Float(3, 3, 82, 82));
-            g.setStroke(new BasicStroke(2.5f));
-            g.setColor(new Color(255, 58, 80));
-            g.draw(new Ellipse2D.Float(4, 4, 80, 80));
-            Path2D diamond = new Path2D.Float();
-            diamond.moveTo(44, 13); diamond.lineTo(72, 44); diamond.lineTo(44, 75);
-            diamond.lineTo(16, 44); diamond.closePath();
-            g.setPaint(new GradientPaint(20, 18, new Color(255, 100, 112), 68, 68, new Color(117, 5, 30)));
-            g.fill(diamond);
-            g.setStroke(new BasicStroke(3f));
-            g.setColor(new Color(255, 225, 230));
-            g.draw(diamond);
-            Path2D inner = new Path2D.Float();
-            inner.moveTo(44, 27); inner.lineTo(59, 44); inner.lineTo(44, 61);
-            inner.lineTo(29, 44); inner.closePath();
-            g.setColor(new Color(22, 13, 25));
-            g.fill(inner);
-            g.setColor(Color.WHITE);
-            g.fill(new Ellipse2D.Float(40, 40, 8, 8));
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setFont(new Font("Segoe UI", Font.BOLD | Font.ITALIC, 57));
+            // Transparent logo treatment: no dark tile or badge behind the mark.
+            g.setColor(new Color(112, 47, 21));
+            g.drawString("RV", 8, 61);
+            g.setColor(new Color(255, 119, 43));
+            g.drawString("R", 5, 57);
+            g.setColor(new Color(248, 242, 232));
+            g.drawString("V", 43, 57);
+            g.setStroke(new BasicStroke(1.7f));
+            g.setColor(new Color(255, 119, 43));
+            g.draw(new Line2D.Float(14, 65, 75, 65));
             g.dispose();
         }
     }
