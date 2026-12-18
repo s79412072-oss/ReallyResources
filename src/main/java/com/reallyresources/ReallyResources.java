@@ -83,25 +83,30 @@ public final class ReallyResources implements ClientModInitializer {
 
         int x = CONFIG.hudX;
         int y = CONFIG.hudY;
-        graphics.fill(x - 5, y - 5, x + 154, y + 49, 0xA8171B28);
-        graphics.fill(x - 5, y - 5, x - 2, y + 49, 0xFFFF5B55);
-        graphics.text(client.font, "REALLY RESOURCES", x + 3, y, 0xFFFFD36E, true);
-        graphics.text(client.font, "FPS  " + client.getFps(), x + 3, y + 14, 0xFFFFFFFF, true);
-        graphics.text(client.font, String.format("XYZ  %.1f / %.1f / %.1f",
+        graphics.fill(x - 5, y - 5, x + 166, y + 49, 0xB80B0C10);
+        graphics.fill(x - 5, y - 5, x + 166, y - 6, 0xFFFF762E);
+        graphics.fill(x - 5, y - 5, x - 2, y + 49, 0xFFFF762E);
+        graphics.text(client.font, "RV", x + 3, y, 0xFFFF762E, true);
+        graphics.text(client.font, "REALLY RESOURCES", x + 23, y, 0xFFF7F1E9, true);
+        graphics.text(client.font, "FPS", x + 3, y + 16, 0xFFFF9A55, true);
+        graphics.text(client.font, String.valueOf(client.getFps()), x + 31, y + 16, 0xFFFFFFFF, true);
+        graphics.text(client.font, String.format("XYZ  %.1f  %.1f  %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ()),
-                x + 3, y + 28, 0xFFD8E1F0, true);
+                x + 3, y + 31, 0xFFE5E1DD, true);
         if (CONFIG.markersEnabled && !CONFIG.markers.isEmpty()) {
             ClientConfig.Waypoint waypoint = CONFIG.markers.get(CONFIG.markers.size() - 1);
-            graphics.fill(x - 5, y + 53, x + 154, y + 83, 0xA8171B28);
-            graphics.text(client.font, "LAST MARK  " + waypoint.name, x + 3, y + 57, 0xFFFFD36E, true);
+            graphics.fill(x - 5, y + 53, x + 166, y + 83, 0xB80B0C10);
+            graphics.fill(x - 5, y + 53, x + 166, y + 54, 0xFFFF762E);
+            graphics.text(client.font, "WAYPOINT  " + waypoint.name, x + 3, y + 57, 0xFFFFA45C, true);
             if (waypoint.dimension.equals(client.level.dimension().identifier().toString())) {
                 double distance = Math.sqrt(Math.pow(client.player.getX() - waypoint.x, 2)
                         + Math.pow(client.player.getY() - waypoint.y, 2)
                         + Math.pow(client.player.getZ() - waypoint.z, 2));
-                graphics.text(client.font, String.format("%.0f blocks away", distance), x + 3, y + 70, 0xFFFFFFFF, true);
+                graphics.text(client.font, String.format("%.0f BLOCKS", distance), x + 3, y + 70, 0xFFFFFFFF, true);
             } else {
-                graphics.text(client.font, "In another dimension", x + 3, y + 70, 0xFFFFFFFF, true);
+                graphics.text(client.font, "OTHER DIMENSION", x + 3, y + 70, 0xFFFFFFFF, true);
             }
         }
     }
+
 }
