@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "really_resources",
+  "version": "${version}",
+  "name": "Really Resources",
+  "description": "Independent server-side survival, economy, clans and PvP utilities inspired by large Minecraft networks.",
+  "authors": ["Really Resources Team"],
+  "license": "MIT",
+  "icon": "assets/really_resources/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.reallyresources.ReallyResources"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
