@@ -291,7 +291,9 @@ public final class ReallyResourcesLauncher {
             Path versions = gameDir.resolve("versions");
             if (!Files.isRegularFile(mod) || !Files.isDirectory(versions)) return false;
             try (var entries = Files.list(versions)) {
-                return entries.anyMatch(p -> p.getFileName().toString().startsWith("fabric-loader-"));
+                return entries.anyMatch(p -> p.getFileName().toString().startsWith("fabric-loader-")
+                        && Files.isRegularFile(p.resolve(p.getFileName() + ".json"))
+                        && Files.isRegularFile(p.resolve(p.getFileName() + ".jar")));
             }
         } catch (Exception ignored) {
             return false;
@@ -305,7 +307,8 @@ public final class ReallyResourcesLauncher {
         CompletableFuture.runAsync(() -> {
             boolean installed = false;
             try {
-                Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
+                Path gameDir = normalizeGameDir(Path.of(directory.getText()));
+                directory.setText(gameDir.toString());
                 Files.createDirectories(gameDir);
                 setStatus("Получаю совместимую версию Fabric Loader…", 10);
                 String loader = latestLoader();
@@ -314,7 +317,7 @@ public final class ReallyResourcesLauncher {
                     download("https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.1.2/fabric-installer-1.1.2.jar", installer);
                     setStatus("Устанавливаю Fabric для Minecraft " + MC_VERSION + "…", 45);
                     Process process = new ProcessBuilder(javaExecutable(), "-jar", installer.toString(), "client",
-                            "-dir", gameDir.toString(), "-mcversion", MC_VERSION, "-loader", loader)
+                            "-dir", gameDir.toString(), "-mcversion", MC_VERSION, "-loader", loader, "-downloadMinecraft")
                             .redirectErrorStream(true).start();
                     String output;
                     try (InputStream in = process.getInputStream()) { output = new String(in.readAllBytes(), StandardCharsets.UTF_8); }
@@ -350,7 +353,7 @@ public final class ReallyResourcesLauncher {
             if (mod == null) throw new IOException("В лаунчере отсутствует JAR мода.");
             Files.copy(mod, mods.resolve("really-resources-client.jar"), StandardCopyOption.REPLACE_EXISTING);
         }
-        String apiVersion = "0.155.3+26.1.2";
+        String apiVersion = "0.155.5+26.1.2";
         String apiUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/" + apiVersion
                 + "/fabric-api-" + apiVersion + ".jar";
         download(apiUrl, mods.resolve("fabric-api-" + apiVersion + ".jar"));
@@ -379,7 +382,8 @@ public final class ReallyResourcesLauncher {
 
     private void launchCopy() {
         try {
-            Path gameDir = Path.of(directory.getText()).toAbsolutePath().normalize();
+            Path gameDir = normalizeGameDir(Path.of(directory.getText()));
+            directory.setText(gameDir.toString());
             String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
             if (os.contains("win")) {
                 Path[] candidates = {
